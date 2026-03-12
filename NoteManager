@@ -1,0 +1,173 @@
+import java.util.*;
+
+class Note {
+    int id;
+    String title;
+    int priority;
+
+    Note(int id, String title, String content, int priority) {
+        this.id = id;
+        this.title = title;
+        this.priority = priority;
+    }
+
+    @Override
+    public String toString() {
+        return "ID: " + id + ", Title: " + title + ", Priority: " + priority;
+    }
+}
+
+public class NoteManager {
+
+    static LinkedList<Note> notes = new LinkedList<>();
+    static HashMap<Integer, Note> noteMap = new HashMap<>();
+    static Stack<Note> recentStack = new Stack<>();
+    static Queue<Note> downloadQueue = new LinkedList<>();
+    static PriorityQueue<Note> priorityQueue =
+            new PriorityQueue<>(Comparator.comparingInt(n -> n.priority));
+
+    static Scanner sc = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        while (true) {
+            System.out.println("\n--- NOTE MANAGEMENT SYSTEM ---");
+            System.out.println("1. Add Note");
+            System.out.println("2. Display Notes");
+            System.out.println("3. Linear Search Note");
+            System.out.println("4. Binary Search Note");
+            System.out.println("5. Sort Notes (Bubble Sort)");
+            System.out.println("6. Recent Notes (Stack)");
+            System.out.println("7. Download Notes (Queue)");
+            System.out.println("8. Top Priority Notes");
+            System.out.println("9. Exit");
+            System.out.print("Enter choice: ");
+
+            int choice = sc.nextInt();
+
+            switch (choice) {
+                case 1 -> addNote();
+                case 2 -> displayNotes();
+                case 3 -> linearSearch();
+                case 4 -> binarySearch();
+                case 5 -> bubbleSort();
+                case 6 -> showRecent();
+                case 7 -> downloadNotes();
+                case 8 -> showPriorityNotes();
+                case 9 -> System.exit(0);
+                default -> System.out.println("Invalid Choice!");
+            }
+        }
+    }
+
+    // CO2, CO4
+    static void addNote() {
+        System.out.print("Enter Note ID: ");
+        int id = sc.nextInt();
+        sc.nextLine();
+
+        System.out.print("Enter Title: ");
+        String title = sc.nextLine();
+
+        System.out.print("Enter Content: ");
+        String content = sc.nextLine();
+
+        System.out.print("Enter Priority (1 = High): ");
+        int priority = sc.nextInt();
+
+        Note note = new Note(id, title, content, priority);
+        notes.add(note);
+        noteMap.put(id, note);
+        recentStack.push(note);
+        downloadQueue.add(note);
+        priorityQueue.add(note);
+
+        System.out.println("Note Added Successfully!");
+    }
+
+    static void displayNotes() {
+        for (Note n : notes) {
+            System.out.println(n);
+        }
+    }
+
+    // CO1 - Linear Search
+    static void linearSearch() {
+        System.out.print("Enter Note ID: ");
+        int id = sc.nextInt();
+
+        for (Note n : notes) {
+            if (n.id == id) {
+                System.out.println("Note Found: " + n);
+                return;
+            }
+        }
+        System.out.println("Note Not Found");
+    }
+
+    // CO1 + CO4 - Binary Search
+    static void binarySearch() {
+        bubbleSort();
+
+        System.out.print("Enter Note ID: ");
+        int id = sc.nextInt();
+
+        int low = 0, high = notes.size() - 1;
+
+        while (low <= high) {
+            int mid = (low + high) / 2;
+            int midId = notes.get(mid).id;
+
+            if (midId == id) {
+                System.out.println("Note Found: " + notes.get(mid));
+                return;
+            } else if (midId < id) {
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+        System.out.println("Note Not Found");
+    }
+
+    // CO1 - Bubble Sort
+    static void bubbleSort() {
+        for (int i = 0; i < notes.size() - 1; i++) {
+            for (int j = 0; j < notes.size() - i - 1; j++) {
+                if (notes.get(j).id > notes.get(j + 1).id) {
+                    Note temp = notes.get(j);
+                    notes.set(j, notes.get(j + 1));
+                    notes.set(j + 1, temp);
+                }
+            }
+        }
+        System.out.println("Notes Sorted by ID");
+    }
+
+    // CO3 - Stack
+    static void showRecent() {
+        if (!recentStack.isEmpty()) {
+            System.out.println("Most Recent Note: " + recentStack.peek());
+        } else {
+            System.out.println("No Recent Notes");
+        }
+    }
+
+    // CO3 - Queue
+    static void downloadNotes() {
+        if (!downloadQueue.isEmpty()) {
+            System.out.println("Downloaded: " + downloadQueue.poll());
+        } else {
+            System.out.println("No Notes to Download");
+        }
+    }
+
+    // CO3 - Priority Queue
+    static void showPriorityNotes() {
+        if (!priorityQueue.isEmpty()) {
+            System.out.println("Top Priority Note: " + priorityQueue.poll());
+        } else {
+            System.out.println("No Priority Notes");
+        }
+    }
+}
